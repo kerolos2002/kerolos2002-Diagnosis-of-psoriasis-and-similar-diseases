@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Image Upload Diagnosis</title>
+  <link href="img/favicon.ico" rel="icon">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">  
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+  <link href="lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet" />
+  <link href="css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Roboto', sans-serif;
+      background-color: #f8f9fa;
+    }
+
+    .container_2 {
+      display: flex;
+      flex-wrap: wrap;
+      min-height: 80vh;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .left, .right {
+      flex: 1 1 400px;
+      padding: 30px;
+      box-sizing: border-box;
+    }
+
+    .left {
+      text-align: left;
+      max-width: 600px;
+    }
+
+    .left h2 {
+      font-size: 32px;
+      color: #343a40;
+      margin-bottom: 20px;
+    }
+
+    .left p {
+      font-size: 18px;
+      color: #6c757d;
+      line-height: 1.6;
+    }
+
+    .right {
+      text-align: center;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+      padding: 30px;
+    }
+
+    #uploadImage {
+      width: 200px;
+      height: auto;
+      cursor: pointer;
+      border: 2px dashed #dee2e6;
+      padding: 12px;
+      border-radius: 10px;
+      background-color: #f8f9fa;
+      transition: 0.3s ease;
+      object-fit: contain;
+    }
+
+    #uploadImage:hover {
+      border-color: #007bff;
+      background-color: #e9ecef;
+    }
+
+    #fileName {
+      font-size: 16px;
+      color: #495057;
+      margin-top: 10px;
+    }
+
+    .spinner {
+      border: 4px solid #e0e0e0;
+      border-top: 4px solid #007bff;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .result-text {
+      font-size: 20px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+
+    .result-true {
+      color: green;
+    }
+
+    .result-false {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+ <!-- Navbar Start -->
+    <div class="container-fluid sticky-top bg-white shadow-sm mb-5">
+        <div class="container">
+            <nav class="navbar navbar-expand-lg bg-white navbar-light py-3 py-lg-0">
+                <a href="index.html" class="navbar-brand">
+                    <h1 class="m-0 text-uppercase text-primary">AutoPsoriasis Check</h1>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarCollapse">
+                    <div class="navbar-nav ms-auto py-0">
+                        <a href="index.html" class="nav-item nav-link">Home</a>
+                        <a href="about.html" class="nav-item nav-link">About</a>
+                        <a href="service.html" class="nav-item nav-link">Service</a>
+                        <a href="price.html" class="nav-item nav-link">Statistics</a>
+        
+                        <a href="contact.html" class="nav-item nav-link active">Contact</a>
+            <a href="check.html" class="nav-item nav-link">Check</a>
+
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </div>
+    <!-- Navbar End -->
+  <div class="container_2">
+    <div class="left">
+      <h2>Upload Your Image</h2>
+      <p>
+        Please click the image on the right to upload a picture from your device.
+        After the image is selected, we will analyze it and show you the diagnosis result.
+      </p>
+    </div>
+
+    <div class="right">
+      <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="uploadAndAnalyze()">
+      <img id="uploadImage" src="./img/upload.png" alt="Upload Image">
+      <p id="fileName"></p>
+      <div id="spinner" class="spinner" style="display: none;"></div>
+      <div id="result" class="result-text" style="display: none;"></div>
+    </div>
+  </div>
+
+<script>
+  const uploadImage = document.getElementById('uploadImage');
+  const imageInput = document.getElementById('imageInput');
+  const fileNameDisplay = document.getElementById('fileName');
+  const spinner = document.getElementById('spinner');
+  const result = document.getElementById('result');
+
+  uploadImage.addEventListener('click', () => {
+    imageInput.click();
+  });
+
+  async function uploadAndAnalyze() {
+    const file = imageInput.files[0];
+    if (!file) return;
+
+    fileNameDisplay.textContent = file.name;
+    result.style.display = 'none';
+    spinner.style.display = 'block';
+
+    // ✅ عرض الصورة فورًا
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      uploadImage.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/predict/", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await response.json();
+      console.log(data); // لعرض الرد في الكونسول
+      let diagnosis = data.predicted_class || data.class || data.diagnosis || data.label || data.result || data.prediction || 'غير معروف';
+      result.innerHTML = `التشخيص: <strong>${diagnosis}</strong>`;
+      result.className = "result-text result-true";
+    } catch (error) {
+      result.innerText = "فشل الاتصال بالسيرفر.";
+      result.className = "result-text result-false";
+    } finally {
+      spinner.style.display = 'none';
+      result.style.display = 'block';
+    }
+  }
+</script>
+</body>
+</html>
